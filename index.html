@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IELTS 单篇加权分数计算器</title>
+  <style>
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+      max-width:720px;
+      margin:24px auto;
+      padding:0 16px;
+      text-align:center;   /* ← 新增：全部文字居中 */
+      background: linear-gradient(
+        135deg,
+        #a0acf2 10%,
+        #c6f3f5 45%,
+        #f5bacc 100%
+      );
+    }
+    
+    .card{
+      border:1px solid rgba(0,0,0,0.1);
+      border-radius:12px;
+      padding:16px;
+      margin:12px 0;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(12px);
+    }
+
+    /* ===== 只改这几处文字颜色 ===== */
+    h2,
+    label,
+    #result b{
+      color:#000;
+    }
+
+    label{display:block;margin:10px 0 6px}
+
+    input,select,button{
+      font-size:16px;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid #ccc;
+      width:100%;
+      box-sizing:border-box
+    }
+
+    button{
+      cursor:pointer;
+      border:0;
+      background:#111;
+      color:#fff;
+      margin-top:12px
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px
+    }
+
+    .out{
+      font-size:18px;
+      line-height:1.6
+    }
+
+    .mono{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace
+    }
+  </style>
+</head>
+
+<body>
+  <h2>IELTS 单篇（或单次）加权分数计算器</h2>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>总题数</label>
+        <input id="total" type="number" min="1" value="10">
+      </div>
+      <div>
+        <label>做对题数</label>
+        <input id="correct" type="number" min="0" value="8">
+      </div>
+    </div>
+
+    <label>难度</label>
+    <select id="difficulty">
+      <option value="easy">Easy（0.5）</option>
+      <option value="medium">Medium（0.8）</option>
+      <option value="hard" selected>Hard（1.0）</option>
+    </select>
+
+    <button onclick="calc()">计算 Band</button>
+  </div>
+
+  <div class="card out" id="result">等待计算…</div>
+
+  <script>
+    const weights = { easy: 0.5, medium: 0.8, hard: 1.0 };
+
+    const cutoffs = [
+      { threshold: 0.9700, band: 9 },
+      { threshold: 0.9000, band: 8 },
+      { threshold: 0.8000, band: 7 },
+      { threshold: 0.6000, band: 6 },
+      { threshold: 0.4000, band: 5 },
+      { threshold: 0.3000, band: 4 },
+      { threshold: 0.1875, band: 3 },
+      { threshold: 0.0875, band: 2 },
+      { threshold: 0.0125, band: 1 },
+    ];
+
+    function bandFromScore(s){
+      for (const c of cutoffs){
+        if (s >= c.threshold) return c.band;
+      }
+      return 1;
+    }
+
+    function calc(){
+      const total = Number(document.getElementById('total').value);
+      const correct = Number(document.getElementById('correct').value);
+      const diff = document.getElementById('difficulty').value;
+
+      if (!Number.isFinite(total) || total <= 0)
+        return show("总题数要 > 0，还玩？快学！");
+
+      if (!Number.isFinite(correct) || correct < 0 || correct > total)
+        return show("做对题数要在0到总题数之间，傻宝吧你");
+
+      const p = correct / total;
+      const w = weights[diff];
+      const s = p * w;
+      const band = bandFromScore(s);
+
+      show(`
+        <div><b>结果：Band ${band}</b></div>
+        <div>正确率 p = <span class="mono">${correct}/${total} = ${p.toFixed(4)}</span></div>
+        <div>难度权重 w = <span class="mono">${w.toFixed(2)}</span></div>
+        <div>加权得分 s = p × w = <span class="mono">${s.toFixed(4)}</span></div>
+        <div style="opacity:.75;font-size:14px;margin-top:8px">
+          注：这里用的是自定义整数Band阈值，不代表官方评分。
+          <br>宝宝加油～付出都会有收获，老姐爱你🫶❤❤
+        </div>
+      `);
+    }
+
+    function show(html){
+      document.getElementById('result').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
